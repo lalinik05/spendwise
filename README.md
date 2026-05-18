@@ -247,24 +247,7 @@ NEXT_PUBLIC_API_URL=http://127.0.0.1:5001/api/v1
 
 ---
 
-# Screenshots
 
-Add screenshots here:
-
-* Dashboard
-* Analytics
-* Transactions
-* Groups
-* Mobile UI
-* Dark Mode
-
-Example:
-
-```md
-![Dashboard](screenshots/dashboard.png)
-```
-
----
 
 # Future Improvements
 
