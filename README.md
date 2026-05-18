@@ -149,7 +149,7 @@ SpendWise/
 ## Clone Repository
 
 ```bash
-git clone <your-repo-url>
+git clone <https://github.com/lalinik05/spendwise>
 cd SpendWise
 ```
 
