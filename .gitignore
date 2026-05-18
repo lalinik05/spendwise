@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.env
+
+# Flask
+instance/
+
+# macOS
+.DS_Store
+
+# Android
+.gradle/
+local.properties
+.idea/
+build/
+app/build/
+
+# Logs
+*.log
+
+# SQLite
+*.db
+
+# VS Code
+.vscode/
+
+# Android Studio
+captures/
+.externalNativeBuild/
+
+# Secrets
+google-services.json
+
+frontend/node_modules/
+node_modules/

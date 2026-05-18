@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — SpendWise{% endblock %}
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %}
+{% block content %}
+{% if last_auto_notify %}
+<div class="alert alert-info">{{ last_auto_notify }}</div>
+{% endif %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-0">Dashboard</h1>
+        <p class="text-muted small mb-0">Welcome back, {{ user_name }}</p>
+    </div>
+</div>
+
+<!-- Top metric cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg">
+        <div class="card border-0 shadow-sm h-100 card-metric card-income">
+            <div class="card-body">
+                <div class="small text-white-50">Total income</div>
+                <div class="h4 mb-0">₹{{ d.total_income }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg">
+        <div class="card border-0 shadow-sm h-100 card-metric card-expense">
+            <div class="card-body">
+                <div class="small text-white-50">Total expense</div>
+                <div class="h4 mb-0">₹{{ d.total_expense }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg">
+        <div class="card border-0 shadow-sm h-100 card-metric card-balance">
+            <div class="card-body">
+                <div class="small text-white-50">Balance</div>
+                <div class="h4 mb-0">₹{{ d.balance }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg">
+        <div class="card border-0 shadow-sm h-100 card-metric card-budget">
+            <div class="card-body">
+                <div class="small text-white-50">Budget usage</div>
+                <div class="h4 mb-0">{{ '%.0f'|format(d.budget_usage_pct) }}%</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg">
+        <div class="card border-0 shadow-sm h-100 card-metric card-score">
+            <div class="card-body">
+                <div class="small text-white-50">Financial score</div>
+                <div class="h4 mb-0">{{ d.financial_score }}<span class="fs-6">/100</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Analytics charts -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Monthly income vs expense</div>
+            <div class="card-body"><canvas id="chartBar" height="120"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Category breakdown</div>
+            <div class="card-body"><canvas id="chartPie"></canvas></div>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Yearly expense trend</div>
+            <div class="card-body"><canvas id="chartLine" height="100"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<!-- Smart section: insights, prediction, comparison -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Spending comparison</div>
+            <div class="card-body">
+                <p class="mb-1">This month: <strong>₹{{ d.month_expense }}</strong></p>
+                <p class="mb-1">Last month: <strong>₹{{ d.last_month_expense }}</strong></p>
+                <p class="mb-0 text-muted small">
+                    Change:
+                    {% if d.comparison_pct is not none %}
+                        <strong class="{% if d.comparison_pct > 0 %}text-danger{% elif d.comparison_pct < 0 %}text-success{% endif %}">
+                            {{ d.comparison_pct }}%
+                        </strong> vs last month
+                    {% else %}—{% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Prediction</div>
+            <div class="card-body">
+                <p class="small text-muted mb-2">If daily spend continues at the current rate this month:</p>
+                <p class="h5 mb-0">≈ ₹{{ '%.0f'|format(d.projected_month_expense) }}</p>
+                <p class="small text-muted mb-0">projected month-end expenses</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Insights</div>
+            <div class="card-body">
+                <p class="small mb-2">Top spending category (this month): <strong>{{ d.top_category }}</strong></p>
+                <p class="small mb-2">This month income: <strong>₹{{ d.month_income }}</strong></p>
+                <p class="small mb-0 text-muted">Score blends income vs expense, budget headroom, and savings progress.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Productivity -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Savings goals</div>
+            <div class="card-body">
+                {% for g in d.savings_goals[:3] %}
+                {% set pct = (g.saved_amount / g.target_amount * 100) if g.target_amount > 0 else 0 %}
+                {% set pc = 100 if pct > 100 else pct %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small"><span>{{ g.name }}</span><span>{{ '%.0f'|format(pc) }}%</span></div>
+                    <div class="progress" style="height:6px;"><div class="progress-bar bg-success" style="width: {{ pc }}%;"></div></div>
+                </div>
+                {% else %}
+                <p class="text-muted small mb-0">No goals yet — <a href="{{ url_for('savings') }}">add one</a>.</p>
+                {% endfor %}
+                <a href="{{ url_for('savings') }}" class="btn btn-sm btn-outline-primary mt-2">Manage savings</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Upcoming reminders</div>
+            <ul class="list-group list-group-flush">
+                {% for r in d.reminders_upcoming[:5] %}
+                <li class="list-group-item small">{{ r.title }} — {{ r.reminder_date }}</li>
+                {% else %}
+                <li class="list-group-item text-muted small">None — <a href="{{ url_for('reminders') }}">add reminder</a></li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Notifications</div>
+            <ul class="list-group list-group-flush">
+                {% for n in d.notifications[:8] %}
+                <li class="list-group-item small">{{ n.text }}</li>
+                {% else %}
+                <li class="list-group-item text-muted small">You're all caught up.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Auto-detected + tools -->
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold d-flex justify-content-between">
+                <span>Last auto-detected</span>
+                <a href="{{ url_for('test_sms_page') }}" class="small">Test SMS</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead class="table-light"><tr><th>Date</th><th>Type</th><th>Amount</th><th>Detail</th></tr></thead>
+                    <tbody>
+                        {% for e in d.auto_expenses %}
+                        <tr>
+                            <td>{{ e.transaction_date }}</td>
+                            <td>{{ e.transaction_type }}</td>
+                            <td>₹{{ e.amount }}</td>
+                            <td><span class="badge text-bg-info">Auto</span> {{ e.description or e.category }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-muted text-center py-3">No auto transactions yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Financial tools</div>
+            <div class="card-body d-flex flex-column gap-2">
+                <a class="btn btn-outline-primary" href="{{ url_for('download_report') }}">Download PDF report</a>
+                <a class="btn btn-outline-primary" href="{{ url_for('send_email_summary') }}">Send email summary</a>
+                <a class="btn btn-outline-secondary" href="{{ url_for('export_expenses_csv') }}">Export expenses CSV</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const barLabels = {{ d.monthly_bar.labels | tojson }};
+const barIncome = {{ d.monthly_bar.income | tojson }};
+const barExpense = {{ d.monthly_bar.expense | tojson }};
+new Chart(document.getElementById('chartBar'), {
+    type: 'bar',
+    data: {
+        labels: barLabels,
+        datasets: [
+            { label: 'Income', data: barIncome, backgroundColor: 'rgba(25, 135, 84, 0.7)' },
+            { label: 'Expense', data: barExpense, backgroundColor: 'rgba(220, 53, 69, 0.7)' }
+        ]
+    },
+    options: { responsive: true, scales: { x: { stacked: false }, y: { beginAtZero: true } } }
+});
+
+const pieLabels = {{ d.pie_labels | tojson }};
+const pieData = {{ d.pie_values | tojson }};
+new Chart(document.getElementById('chartPie'), {
+    type: 'pie',
+    data: {
+        labels: pieLabels,
+        datasets: [{ data: pieData, backgroundColor: ['#0d6efd','#6610f2','#6f42c1','#d63384','#fd7e14','#198754','#20c997','#0dcaf0'] }]
+    },
+    options: { plugins: { legend: { position: 'bottom' } } }
+});
+
+const lineLabels = {{ d.yearly_line.labels | tojson }};
+const lineData = {{ d.yearly_line.amounts | tojson }};
+new Chart(document.getElementById('chartLine'), {
+    type: 'line',
+    data: {
+        labels: lineLabels,
+        datasets: [{ label: 'Expenses', data: lineData, borderColor: '#0d6efd', tension: 0.25, fill: true, backgroundColor: 'rgba(13,110,253,0.1)' }]
+    },
+    options: { responsive: true, scales: { y: { beginAtZero: true } } }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,152 @@
+/* SpendWise — premium fintech web shell (Bootstrap 5 + theme tokens) */
+:root,
+[data-bs-theme="light"] {
+    --sw-primary: #2563eb;
+    --sw-primary-dark: #1d4ed8;
+    --sw-accent: #10b981;
+    --sw-bg: #f8fafc;
+    --sw-surface: #ffffff;
+    --sw-text: #0f172a;
+    --sw-muted: #64748b;
+    --sw-nav-bg: linear-gradient(120deg, #1e3a8a 0%, #2563eb 45%, #0f172a 100%);
+}
+
+[data-bs-theme="dark"] {
+    --sw-primary: #3b82f6;
+    --sw-primary-dark: #2563eb;
+    --sw-accent: #34d399;
+    --sw-bg: #0f172a;
+    --sw-surface: #1e293b;
+    --sw-text: #f1f5f9;
+    --sw-muted: #94a3b8;
+    --sw-nav-bg: linear-gradient(120deg, #020617 0%, #1e3a8a 55%, #0f172a 100%);
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body.sw-body {
+    min-height: 100vh;
+    font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+    background: var(--sw-bg);
+    color: var(--sw-text);
+}
+
+.sw-main {
+    animation: swFade 0.35s ease-out;
+}
+
+@keyframes swFade {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.sw-nav {
+    background: var(--sw-nav-bg) !important;
+}
+
+.sw-logo-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--sw-accent), #6ee7b7);
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.6);
+}
+
+.navbar-brand {
+    letter-spacing: 0.02em;
+}
+
+.text-gradient {
+    background: linear-gradient(90deg, var(--sw-primary), var(--sw-accent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.sw-card {
+    background: var(--sw-surface);
+    border-radius: 1rem !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sw-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(15, 23, 42, 0.12) !important;
+}
+
+[data-bs-theme="dark"] .sw-card:hover {
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35) !important;
+}
+
+[data-bs-theme="dark"] .table-light {
+    --bs-table-bg: #334155;
+    --bs-table-color: #f8fafc;
+}
+
+/* Dashboard metric cards */
+.card-metric .card-body {
+    border-radius: 0.75rem;
+}
+
+.card-income .card-body {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    color: #fff;
+}
+
+.card-expense .card-body {
+    background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+    color: #fff;
+}
+
+.card-balance .card-body {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    color: #fff;
+}
+
+.card-budget .card-body {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: #fff;
+}
+
+.card-score .card-body {
+    background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+    color: #fff;
+}
+
+.card.shadow-sm {
+    border-radius: 0.75rem;
+}
+
+.table-responsive {
+    border-radius: 0.75rem;
+}
+
+pre#out {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Glass-style surfaces (dashboard metric strip) */
+.sw-glass {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 0.75rem;
+}
+
+[data-bs-theme="light"] .sw-glass {
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(37, 99, 235, 0.14);
+}
+
+.sw-glass-metric .card-body {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.sw-month-select,
+.sw-year-input {
+    min-width: 5.5rem;
+}

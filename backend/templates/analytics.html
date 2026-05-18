@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block title %}Analytics — SpendWise{% endblock %}
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 mb-0 fw-bold text-gradient">Analytics studio</h1>
+        <p class="text-muted small mb-0">Month-scoped insights · same data as the SpendWise app.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+        <a class="btn btn-sm btn-outline-primary rounded-pill" href="{{ url_for('analytics_portal', year=period_prev[0], month=period_prev[1]) }}">◀ Prev</a>
+        <form method="get" class="d-flex flex-wrap gap-2 align-items-center mb-0">
+            <select class="form-select form-select-sm" name="month" style="width:6rem;">
+                {% for mo in range(1,13) %}
+                <option value="{{ mo }}" {% if mo == d.selected_month %}selected{% endif %}>{{ ['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][mo] }}</option>
+                {% endfor %}
+            </select>
+            <input class="form-control form-control-sm" type="number" name="year" min="2000" max="2100" value="{{ d.selected_year }}" style="width:5.5rem;">
+            <button type="submit" class="btn btn-sm btn-primary rounded-pill">Go</button>
+        </form>
+        <a class="btn btn-sm btn-outline-primary rounded-pill" href="{{ url_for('analytics_portal', year=period_next[0], month=period_next[1]) }}">Next ▶</a>
+        <a href="{{ url_for('dashboard', year=d.selected_year, month=d.selected_month) }}" class="btn btn-outline-secondary btn-sm rounded-pill">Dashboard</a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm sw-card">
+            <div class="card-header border-0 bg-transparent fw-semibold">Yearly expense curve</div>
+            <div class="card-body"><canvas id="chartYear" height="110"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm sw-card h-100">
+            <div class="card-header border-0 bg-transparent fw-semibold">Forecast</div>
+            <div class="card-body">
+                <p class="small text-muted mb-2">Projected spend this month at current daily run-rate:</p>
+                <p class="display-6 fw-bold text-primary mb-0">₹{{ '%.0f'|format(d.projected_month_expense) }}</p>
+                <p class="small text-muted mt-2 mb-0">Financial score: <strong>{{ d.financial_score }}</strong>/100 — blends savings, budgets, and income vs expense.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm sw-card sw-glass-metric h-100">
+            <div class="card-body">
+                <p class="small text-muted mb-1">Income · {{ ['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.selected_month] }} {{ d.selected_year }}</p>
+                <p class="h4 fw-bold text-success mb-0">₹{{ '%.0f'|format(d.month_income) }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm sw-card sw-glass-metric h-100">
+            <div class="card-body">
+                <p class="small text-muted mb-1">Expense</p>
+                <p class="h4 fw-bold text-primary mb-0">₹{{ '%.0f'|format(d.month_expense) }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm sw-card sw-glass-metric h-100">
+            <div class="card-body">
+                <p class="small text-muted mb-1">Balance</p>
+                <p class="h4 fw-bold mb-0">₹{{ '%.0f'|format(d.month_balance) }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm sw-card sw-glass-metric h-100">
+            <div class="card-body">
+                <p class="small text-muted mb-1">Financial score</p>
+                <p class="h4 fw-bold text-gradient mb-0">{{ d.financial_score }}<span class="fs-6 text-muted">/100</span></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm sw-card">
+            <div class="card-header border-0 bg-transparent fw-semibold">6-month cashflow</div>
+            <div class="card-body"><canvas id="chartFlow" height="120"></canvas></div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm sw-card">
+            <div class="card-header border-0 bg-transparent fw-semibold">Category mix · {{ ['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.selected_month] }} {{ d.selected_year }}</div>
+            <div class="card-body"><canvas id="chartDonut"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm sw-card mb-4">
+    <div class="card-header border-0 bg-transparent fw-semibold">Top merchants · selected month</div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light"><tr><th>Merchant / note</th><th class="text-end">Spent</th></tr></thead>
+                <tbody>
+                    {% for tm in d.top_merchants %}
+                    <tr>
+                        <td>{{ tm.name }}</td>
+                        <td class="text-end fw-semibold">₹{{ '%.0f'|format(tm.amount) }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="2" class="text-muted text-center py-4">No expense descriptions for this month.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm sw-card">
+    <div class="card-header border-0 bg-transparent fw-semibold">Budget pressure</div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light"><tr><th>Category</th><th>Limit</th><th>Spent</th><th></th></tr></thead>
+                <tbody>
+                    {% for b in d.budget_rows %}
+                    <tr>
+                        <td>{{ b.category }}</td>
+                        <td>₹{{ '%.0f'|format(b.limit) }}</td>
+                        <td>₹{{ '%.0f'|format(b.spent) }}</td>
+                        <td style="min-width:140px">
+                            {% set cap = b.pct if b.pct < 100 else 100 %}
+                            <div class="progress rounded-pill" style="height:8px;">
+                                <div class="progress-bar rounded-pill {% if b.pct > 100 %}bg-danger{% elif b.pct > 85 %}bg-warning{% else %}bg-success{% endif %}" style="width: {{ cap }}%;"></div>
+                            </div>
+                            <span class="small text-muted">{{ b.pct }}%</span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="text-muted text-center py-4">No budgets — define limits on the <a href="{{ url_for('budgets') }}">Budgets</a> page.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const yLabels = {{ d.yearly_line.labels | tojson }};
+const yData = {{ d.yearly_line.amounts | tojson }};
+new Chart(document.getElementById('chartYear'), {
+    type: 'line',
+    data: {
+        labels: yLabels,
+        datasets: [{
+            label: 'Monthly expenses',
+            data: yData,
+            borderColor: '#2563EB',
+            backgroundColor: 'rgba(37,99,235,0.12)',
+            fill: true,
+            tension: 0.35
+        }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+});
+const barLabels = {{ d.monthly_bar.labels | tojson }};
+const barIncome = {{ d.monthly_bar.income | tojson }};
+const barExpense = {{ d.monthly_bar.expense | tojson }};
+new Chart(document.getElementById('chartFlow'), {
+    type: 'bar',
+    data: {
+        labels: barLabels,
+        datasets: [
+            { label: 'Income', data: barIncome, backgroundColor: 'rgba(16,185,129,0.75)', borderRadius: 6 },
+            { label: 'Expense', data: barExpense, backgroundColor: 'rgba(37,99,235,0.75)', borderRadius: 6 }
+        ]
+    },
+    options: { responsive: true, scales: { x: { stacked: false }, y: { beginAtZero: true } } }
+});
+new Chart(document.getElementById('chartDonut'), {
+    type: 'doughnut',
+    data: {
+        labels: {{ d.pie_labels | tojson }},
+        datasets: [{ data: {{ d.pie_values | tojson }}, backgroundColor: ['#2563EB','#10B981','#8B5CF6','#F59E0B','#EC4899','#06B6D4','#64748B'] }]
+    },
+    options: { plugins: { legend: { position: 'bottom' } }, cutout: '58%' }
+});
+</script>
+{% endblock %}

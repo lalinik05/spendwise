@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Reminders — SpendWise{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Reminders</h1>
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-semibold">Add reminder</div>
+            <div class="card-body">
+                <form method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Title</label>
+                        <input type="text" class="form-control" name="title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">When</label>
+                        <input type="datetime-local" class="form-control" name="reminder_date" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Notes</label>
+                        <textarea class="form-control" name="notes" rows="2"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-semibold">Upcoming & recent</div>
+            <ul class="list-group list-group-flush">
+                {% for r in reminders %}
+                <li class="list-group-item d-flex justify-content-between align-items-start">
+                    <div>
+                        <strong>{{ r.title }}</strong>
+                        <div class="small text-muted">{{ r.reminder_date }}</div>
+                        {% if r.notes %}<div class="small mt-1">{{ r.notes }}</div>{% endif %}
+                    </div>
+                    {% if not r.is_completed %}
+                    <form method="post" action="{{ url_for('complete_reminder', rid=r.reminder_id) }}">
+                        <button type="submit" class="btn btn-sm btn-outline-success">Done</button>
+                    </form>
+                    {% else %}
+                    <span class="badge bg-secondary">Done</span>
+                    {% endif %}
+                </li>
+                {% else %}
+                <li class="list-group-item text-muted">No reminders.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

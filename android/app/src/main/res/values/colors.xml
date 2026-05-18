@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="sw_primary">#2563EB</color>
+    <color name="sw_primary_dark">#1E40AF</color>
+    <color name="sw_accent">#10B981</color>
+    <color name="sw_bg">#F8FAFC</color>
+    <color name="sw_surface">#FFFFFF</color>
+    <color name="sw_on_surface">#0F172A</color>
+    <color name="sw_expense">#DC2626</color>
+</resources>

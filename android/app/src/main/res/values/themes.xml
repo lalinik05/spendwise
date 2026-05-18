@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.SpendWise" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/sw_primary</item>
+        <item name="colorPrimaryContainer">@color/sw_primary_dark</item>
+        <item name="colorSecondary">@color/sw_accent</item>
+        <item name="android:statusBarColor">@color/sw_primary_dark</item>
+        <item name="android:navigationBarColor">@color/sw_bg</item>
+        <item name="android:windowBackground">@color/sw_bg</item>
+    </style>
+</resources>

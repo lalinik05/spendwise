@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Budgets — SpendWise{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Monthly budgets</h1>
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-semibold">Add / update budget</div>
+            <div class="card-body">
+                <form method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Category</label>
+                        <input type="text" class="form-control" name="category" required placeholder="e.g. Food">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Limit (₹ / month)</label>
+                        <input type="number" step="0.01" min="0.01" class="form-control" name="amount" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-semibold">Your budgets</div>
+            <ul class="list-group list-group-flush">
+                {% for b in budgets %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>{{ b.category }}</strong>
+                        <span class="text-muted">— ₹{{ b.amount }} / month</span>
+                    </div>
+                    <form method="post" action="{{ url_for('delete_budget', bid=b.budget_id) }}" onsubmit="return confirm('Remove budget?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                    </form>
+                </li>
+                {% else %}
+                <li class="list-group-item text-muted">No budgets yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

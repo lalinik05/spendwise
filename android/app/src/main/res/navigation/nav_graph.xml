@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/homeFragment">
+
+    <fragment
+        android:id="@+id/homeFragment"
+        android:name="com.spendwise.app.ui.home.HomeFragment"
+        android:label="@string/title_home" />
+    <fragment
+        android:id="@+id/transactionsFragment"
+        android:name="com.spendwise.app.ui.transactions.TransactionsFragment"
+        android:label="@string/title_transactions" />
+    <fragment
+        android:id="@+id/groupsFragment"
+        android:name="com.spendwise.app.ui.groups.GroupsFragment"
+        android:label="@string/title_groups" />
+    <fragment
+        android:id="@+id/analyticsFragment"
+        android:name="com.spendwise.app.ui.analytics.AnalyticsFragment"
+        android:label="@string/title_analytics" />
+    <fragment
+        android:id="@+id/profileFragment"
+        android:name="com.spendwise.app.ui.profile.ProfileFragment"
+        android:label="@string/title_profile" />
+</navigation>

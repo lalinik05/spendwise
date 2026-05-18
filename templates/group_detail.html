@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ group.name }} — SpendWise{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h1 class="h3 mb-0">{{ group.name }}</h1>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('add_group_expense', group_id=group.group_id) }}" class="btn btn-primary btn-sm">Add expense</a>
+        <a href="{{ url_for('group_balance', group_id=group.group_id) }}" class="btn btn-outline-secondary btn-sm">Balances</a>
+        <a href="{{ url_for('groups') }}" class="btn btn-outline-secondary btn-sm">All groups</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-semibold">Members</div>
+            <ul class="list-group list-group-flush">
+                {% for m in members %}
+                <li class="list-group-item">{{ m.name }} <span class="text-muted small">{{ m.email }}</span></li>
+                {% endfor %}
+            </ul>
+            <div class="card-body border-top">
+                <form method="post" action="{{ url_for('add_group_member', group_id=group.group_id) }}" class="row g-2 align-items-end">
+                    <div class="col-12">
+                        <label class="form-label small">Add member (existing user)</label>
+                        <select name="user_id" class="form-select form-select-sm" required>
+                            <option value="">Select user…</option>
+                            {% for u in all_users %}
+                            <option value="{{ u.user_id }}">{{ u.name }} — {{ u.email }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-sm btn-outline-primary">Add to group</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-semibold">Group expenses</div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead class="table-light">
+                        <tr><th>Date</th><th>Paid by</th><th>Amount</th><th>Note</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for e in expenses %}
+                        <tr>
+                            <td>{{ e.expense_date }}</td>
+                            <td>{{ e.payer_name }}</td>
+                            <td>₹{{ e.amount }}</td>
+                            <td>{{ e.description or '—' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-muted text-center py-3">No expenses yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
